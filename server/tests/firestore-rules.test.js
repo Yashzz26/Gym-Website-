@@ -90,6 +90,10 @@ describe('Firestore Security Rules v1 Specification & Unit Tests', () => {
       'attendance',
       'payments',
       'notifications',
+      'workoutPlans',
+      'dietPlans',
+      'gymSettings',
+      'auditLogs',
     ];
 
     for (const col of requiredCollections) {
@@ -108,7 +112,17 @@ describe('Firestore Security Rules v1 Specification & Unit Tests', () => {
   });
 
   test('direct client writes are denied for sensitive collections', () => {
-    const serverOnlyCollections = ['users', 'membershipPlans', 'memberships', 'attendance', 'payments'];
+    const serverOnlyCollections = [
+      'users',
+      'membershipPlans',
+      'memberships',
+      'attendance',
+      'payments',
+      'workoutPlans',
+      'dietPlans',
+      'gymSettings',
+      'auditLogs',
+    ];
     for (const col of serverOnlyCollections) {
       const matchRegex = new RegExp(`match\\s+/${col}/\\{[^}]+\\}\\s*\\{([\\s\\S]*?)\\}`, 'm');
       const match = rulesContent.match(matchRegex);
@@ -118,6 +132,16 @@ describe('Firestore Security Rules v1 Specification & Unit Tests', () => {
         `${col} must have 'allow write: if false' for direct client writes`
       );
     }
+  });
+
+  test('auditLogs strictly restricts read access to owner role only', () => {
+    const matchRegex = /match\s+\/auditLogs\/\{[^}]+\}\s*\{([\s\S]*?)\}/m;
+    const match = rulesContent.match(matchRegex);
+    assert.ok(match, 'Could not find rule block for auditLogs');
+    assert.ok(
+      match[1].includes('allow read: if isOwner();'),
+      'auditLogs must permit reads for owner role only'
+    );
   });
 
   test('membershipPlans allows public read access', () => {
@@ -244,5 +268,87 @@ describe('Firestore Security Rules v1 Specification & Unit Tests', () => {
 
     // Denied to delete notification
     await assertFails(memberDb.collection('notifications').doc('notif_1').delete());
+  });
+
+  test('Emulator: memberships and payments enforce own/reception/owner read isolation and deny writes', async (t) => {
+    if (!emulatorAvailable) {
+      t.skip('Firestore emulator not running on port 8080');
+      return;
+    }
+
+    await testEnv.withSecurityRulesDisabled(async (adminContext) => {
+      const db = adminContext.firestore();
+      await db.collection('users').doc('owner_1').set({ role: 'owner' });
+      await db.collection('users').doc('reception_1').set({ role: 'reception' });
+      await db.collection('users').doc('trainer_1').set({ role: 'trainer' });
+      await db.collection('users').doc('member_123').set({ role: 'member' });
+      await db.collection('memberships').doc('mem_1').set({ userId: 'member_123', status: 'active' });
+      await db.collection('memberships').doc('mem_other').set({ userId: 'other_456', status: 'active' });
+      await db.collection('payments').doc('pay_1').set({ userId: 'member_123', amountPaise: 149900 });
+      await db.collection('payments').doc('pay_other').set({ userId: 'other_456', amountPaise: 399900 });
+    });
+
+    const memberDb = testEnv.authenticatedContext('member_123').firestore();
+    const receptionDb = testEnv.authenticatedContext('reception_1').firestore();
+    const trainerDb = testEnv.authenticatedContext('trainer_1').firestore();
+
+    await assertSucceeds(memberDb.collection('memberships').doc('mem_1').get());
+    await assertFails(memberDb.collection('memberships').doc('mem_other').get());
+    await assertFails(memberDb.collection('memberships').doc('mem_new').set({ userId: 'member_123' }));
+    await assertFails(trainerDb.collection('memberships').doc('mem_1').get());
+    await assertSucceeds(receptionDb.collection('memberships').doc('mem_other').get());
+
+    await assertSucceeds(memberDb.collection('payments').doc('pay_1').get());
+    await assertFails(memberDb.collection('payments').doc('pay_other').get());
+    await assertFails(receptionDb.collection('payments').doc('pay_new').set({ userId: 'member_123' }));
+  });
+
+  test('Emulator: workoutPlans, dietPlans, gymSettings, auditLogs and catch-all enforce role isolation', async (t) => {
+    if (!emulatorAvailable) {
+      t.skip('Firestore emulator not running on port 8080');
+      return;
+    }
+
+    await testEnv.withSecurityRulesDisabled(async (adminContext) => {
+      const db = adminContext.firestore();
+      await db.collection('users').doc('owner_1').set({ role: 'owner' });
+      await db.collection('users').doc('trainer_1').set({ role: 'trainer' });
+      await db.collection('users').doc('reception_1').set({ role: 'reception' });
+      await db.collection('users').doc('member_123').set({ role: 'member' });
+      await db.collection('workoutPlans').doc('wp_1').set({ memberId: 'member_123', title: 'Push Day' });
+      await db.collection('workoutPlans').doc('wp_other').set({ memberId: 'other_456', title: 'Pull Day' });
+      await db.collection('dietPlans').doc('dp_1').set({ memberId: 'member_123', title: 'Lean Cut' });
+      await db.collection('gymSettings').doc('default').set({ gymName: 'IRONCORE' });
+      await db.collection('auditLogs').doc('log_1').set({ action: 'MANUAL_PAYMENT' });
+    });
+
+    const ownerDb = testEnv.authenticatedContext('owner_1').firestore();
+    const trainerDb = testEnv.authenticatedContext('trainer_1').firestore();
+    const receptionDb = testEnv.authenticatedContext('reception_1').firestore();
+    const memberDb = testEnv.authenticatedContext('member_123').firestore();
+    const unauthDb = testEnv.unauthenticatedContext().firestore();
+
+    // workoutPlans & dietPlans
+    await assertSucceeds(memberDb.collection('workoutPlans').doc('wp_1').get());
+    await assertFails(memberDb.collection('workoutPlans').doc('wp_other').get());
+    await assertSucceeds(trainerDb.collection('workoutPlans').doc('wp_other').get());
+    await assertFails(trainerDb.collection('workoutPlans').doc('wp_new').set({ memberId: 'member_123' }));
+    await assertSucceeds(memberDb.collection('dietPlans').doc('dp_1').get());
+
+    // gymSettings
+    await assertSucceeds(memberDb.collection('gymSettings').doc('default').get());
+    await assertFails(unauthDb.collection('gymSettings').doc('default').get());
+    await assertFails(ownerDb.collection('gymSettings').doc('default').set({ gymName: 'Tampered' }));
+
+    // auditLogs: owner read only
+    await assertSucceeds(ownerDb.collection('auditLogs').doc('log_1').get());
+    await assertFails(receptionDb.collection('auditLogs').doc('log_1').get());
+    await assertFails(trainerDb.collection('auditLogs').doc('log_1').get());
+    await assertFails(memberDb.collection('auditLogs').doc('log_1').get());
+    await assertFails(ownerDb.collection('auditLogs').doc('log_2').set({ action: 'FORGED' }));
+
+    // Unknown collection fallback deny-all
+    await assertFails(ownerDb.collection('unknownSecretCollection').doc('doc_1').get());
+    await assertFails(ownerDb.collection('unknownSecretCollection').doc('doc_1').set({ test: true }));
   });
 });

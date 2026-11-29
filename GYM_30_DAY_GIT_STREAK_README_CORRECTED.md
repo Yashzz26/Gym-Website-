@@ -579,11 +579,11 @@ counts contribution days, not the number of commits as separate squares.
         caching sensitive data, and review key screens on
         mobile/tablet/desktop.
     -   Commit: `feat(pwa): add safe caching and responsive polish`
--   [ ] Both planned commits pushed and visible on GitHub (Day 27).
+-   [x] Both planned commits pushed and visible on GitHub (Day 27).
 
 ### Day 28 --- Sunday, 29 November 2026 --- Critical-path testing and PWA polish
 
--   [ ] **Task 55: Raise test coverage on critical paths** \[L\]
+-   [x] **Task 55: Raise test coverage on critical paths** \[L\]
     -   Raise coverage on authentication, role restrictions, payment
         verification, attendance and Firestore rules. Earlier tasks
         should already include focused tests; add missing cases rather
@@ -691,11 +691,11 @@ counts contribution days, not the number of commits as separate squares.
 
         25 26 Nov       \[x\]       \[x\]       \[ \]            2           Task 49 and Task 50 completed
 
-        26 27 Nov       \[ \]       \[ \]       \[ \]            0           
+        26 27 Nov       \[x\]       \[x\]       \[x\]            2           68baa85, f2d9fb5
 
-        27 28 Nov       \[ \]       \[ \]       \[ \]            0           
+        27 28 Nov       \[x\]       \[x\]       \[x\]            3           e4e3d2a, 78bc5e9, d940d05 (Unslop)
 
-        28 29 Nov       \[ \]       \[ \]       \[ \]            0           
+        28 29 Nov       \[x\]       \[ \]       \[ \]            1           Task 55 completed
 
         29 30 Nov       \[ \]       \[ \]       \[ \]            0           
 
