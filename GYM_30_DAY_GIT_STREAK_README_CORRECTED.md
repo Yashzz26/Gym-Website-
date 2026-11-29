@@ -591,13 +591,13 @@ counts contribution days, not the number of commits as separate squares.
         tests for each role and protected collection.
     -   Commit:
         `test(quality): cover critical security and business paths`
--   [ ] **Task 56: Add safe service-worker caching and responsive
+-   [x] **Task 56: Add safe service-worker caching and responsive
     review** \[M\]
     -   Cache static assets only, provide an offline fallback, avoid
         caching sensitive member/payment data, and review key screens on
         mobile, tablet and desktop.
     -   Commit: `feat(pwa): add safe caching and responsive polish`
--   [ ] Both planned commits pushed and visible on GitHub (Day 28).
+-   [x] Both planned commits pushed and visible on GitHub (Day 28).
 
 ### Day 29 --- Monday, 30 November 2026 --- Deployment preparation
 
@@ -695,7 +695,7 @@ counts contribution days, not the number of commits as separate squares.
 
         27 28 Nov       \[x\]       \[x\]       \[x\]            3           e4e3d2a, 78bc5e9, d940d05 (Unslop)
 
-        28 29 Nov       \[x\]       \[ \]       \[ \]            1           Task 55 completed
+        28 29 Nov       \[x\]       \[x\]       \[x\]            2           Tasks 55 & 56 completed (+ QrAttendancePage Unslop polish)
 
         29 30 Nov       \[ \]       \[ \]       \[ \]            0           
 

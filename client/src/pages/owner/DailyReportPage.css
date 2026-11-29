@@ -312,6 +312,7 @@
 }
 
 .reports-panel {
+  min-width: 0;
   background-color: var(--color-bg-secondary);
   border: 1px solid var(--color-border-subtle);
   border-radius: var(--radius-lg);
@@ -455,5 +456,19 @@
 @media (max-width: 640px) {
   .owner-reports-container {
     padding: var(--spacing-3);
+  }
+
+  .reports-chart-card,
+  .reports-panel {
+    padding: var(--spacing-4);
+  }
+
+  .reports-controls {
+    width: 100%;
+  }
+
+  .reports-date-input {
+    flex: 1 1 160px;
+    min-width: 0;
   }
 }

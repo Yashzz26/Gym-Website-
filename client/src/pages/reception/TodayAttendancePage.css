@@ -867,6 +867,26 @@
   }
 }
 
+@media (max-width: 640px) {
+  .today-attendance-header {
+    padding: var(--spacing-4);
+  }
+
+  .attendance-feed-card {
+    padding: var(--spacing-4);
+  }
+
+  .feed-header {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+
+  .date-navigator {
+    flex: 1 1 auto;
+    justify-content: space-between;
+  }
+}
+
 @media print {
   body {
     background: #ffffff !important;

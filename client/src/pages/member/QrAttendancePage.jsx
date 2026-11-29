@@ -70,6 +70,7 @@ export default function QrAttendancePage() {
   const [activeCameraIndex, setActiveCameraIndex] = useState(0);
 
   // History, Membership eligibility & Streak state
+  const [referenceDate] = useState(() => new Date());
   const [historyRecords, setHistoryRecords] = useState([]);
   const [membershipInfo, setMembershipInfo] = useState(undefined);
   const [historyLoading, setHistoryLoading] = useState(true);
@@ -119,8 +120,8 @@ export default function QrAttendancePage() {
   }, [historyRecords]);
 
   const weeklyData = useMemo(() => {
-    return getWeeklyCalendar(historyRecords, new Date(), membershipInfo);
-  }, [historyRecords, membershipInfo]);
+    return getWeeklyCalendar(historyRecords, referenceDate, membershipInfo);
+  }, [historyRecords, referenceDate, membershipInfo]);
 
   const stopScanner = useCallback(async () => {
     if (scannerRef.current) {

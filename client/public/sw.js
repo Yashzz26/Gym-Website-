@@ -8,7 +8,7 @@
  * 3. Navigation requests are network-first, serving `/offline.html` when offline.
  */
 
-const CACHE_VERSION = 'ironcore-static-v1';
+const CACHE_VERSION = 'ironcore-static-v2';
 const OFFLINE_URL = '/offline.html';
 
 const PRECACHE_URLS = [
@@ -33,6 +33,24 @@ const SENSITIVE_PATH_PREFIXES = [
   '/whatsapp',
   '/qr',
   '/webhook',
+  '/workouts',
+  '/diet',
+  '/settings',
+  '/plans',
+  '/reception',
+  '/trainers',
+  '/create-order',
+  '/verify-payment',
+  '/__',
+];
+
+const SENSITIVE_QUERY_KEYS = [
+  'token',
+  'code',
+  'order_id',
+  'payment_id',
+  'signature',
+  'session',
 ];
 
 const STATIC_EXTENSIONS = [
@@ -53,7 +71,13 @@ const STATIC_DESTINATIONS = new Set(['script', 'style', 'image', 'font', 'manife
 
 function isSafeStaticRequest(request, scopeOrigin) {
   if (!request || request.method !== 'GET') return false;
-  if (request.headers && request.headers.has('Authorization')) return false;
+  if (
+    request.headers &&
+    typeof request.headers.has === 'function' &&
+    (request.headers.has('Authorization') || request.headers.has('Cookie'))
+  ) {
+    return false;
+  }
 
   let url;
   try {
@@ -64,6 +88,11 @@ function isSafeStaticRequest(request, scopeOrigin) {
 
   // Strictly same-origin static files only
   if (url.origin !== scopeOrigin) return false;
+
+  // Never cache URLs carrying tokenized or payment-related query parameters
+  if (url.searchParams && SENSITIVE_QUERY_KEYS.some((key) => url.searchParams.has(key))) {
+    return false;
+  }
 
   const pathname = url.pathname.toLowerCase();
 
@@ -148,10 +177,20 @@ self.addEventListener('fetch', (event) => {
       }
 
       const networkResponse = await fetch(request);
+      const cacheControl =
+        networkResponse &&
+        networkResponse.headers &&
+        typeof networkResponse.headers.get === 'function'
+          ? (networkResponse.headers.get('cache-control') || '').toLowerCase()
+          : '';
+      const isPrivateOrNoStore =
+        cacheControl.includes('no-store') || cacheControl.includes('private');
+
       if (
         networkResponse &&
         networkResponse.status === 200 &&
-        networkResponse.type === 'basic'
+        networkResponse.type === 'basic' &&
+        !isPrivateOrNoStore
       ) {
         cache.put(request, networkResponse.clone());
       }

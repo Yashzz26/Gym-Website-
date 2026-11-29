@@ -170,6 +170,8 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
   font-size: var(--font-size-sm);
 }
 
@@ -178,4 +180,12 @@
   font-weight: var(--font-weight-semibold);
   color: var(--color-accent);
   font-variant-numeric: tabular-nums;
+  word-break: break-all;
+}
+
+@media (max-width: 640px) {
+  .reception-card,
+  .registration-success-card {
+    padding: var(--spacing-4);
+  }
 }
