@@ -91,3 +91,16 @@ Reference [client/.env.example](../client/.env.example):
 3. Verify unapproved `Origin` requests receive CORS rejection while the deployed HTTPS frontend succeeds without browser CORS console errors.
 4. Load frontend over HTTPS, inspect `/manifest.webmanifest` and `/sw.js`, verify offline fallback (`/offline.html`), and confirm `/api/*` requests are never cached by the service worker.
 5. Sign in with verified test accounts (`member`, `trainer`, `reception`, `owner`) and confirm role boundaries hold.
+
+---
+
+## 6. Current Staging Environment (Day 29)
+
+- **Frontend (Vercel Staging):** `https://ironcore-gym-staging.vercel.app`
+- **Backend (Render Web Service):** `https://ironcore-gym-api-90oz.onrender.com`
+- **Verified Checks:**
+  - `GET /api/health` -> HTTP `200` (`status: "ok"`, `authConfigured: true`, `corsConfigured: true`, `razorpayMode: "test-or-stub"`)
+  - `GET /api/health/ready` -> HTTP `200` (`status: "ready"`)
+  - `OPTIONS /api/plans` and `GET /api/plans` with `Origin: https://ironcore-gym-staging.vercel.app` -> `204` / `200` with `Access-Control-Allow-Origin: https://ironcore-gym-staging.vercel.app`
+  - `GET /`, `GET /auth`, `GET /sw.js`, `GET /manifest.webmanifest`, `GET /offline.html` -> HTTP `200` over HTTPS
+- **Staging Notes:** Backend is currently configured with test Razorpay mode (`test-or-stub`) and `firestore: "memory-dev"` until a dedicated Firebase Admin service account JSON is attached for persistent staging data.

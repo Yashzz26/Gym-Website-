@@ -607,12 +607,12 @@ counts contribution days, not the number of commits as separate squares.
         health checks and deployment instructions. Do not add real
         secrets.
     -   Commit: `chore(deploy): prepare production configuration`
--   [ ] **Task 58: Deploy a staging build** \[L\]
+-   [x] **Task 58: Deploy a staging build** \[L\]
     -   Deploy the frontend and backend to a staging environment,
         configure HTTPS and environment variables, and verify the health
         endpoint and app loading. Use test credentials only.
     -   Commit: `chore(deploy): publish staging environment`
--   [ ] Both planned commits pushed and visible on GitHub (Day 29).
+-   [x] Both planned commits pushed and visible on GitHub (Day 29).
 
 ### Day 30 --- Tuesday, 01 December 2026 --- Final verification and release
 
@@ -697,7 +697,7 @@ counts contribution days, not the number of commits as separate squares.
 
         28 29 Nov       \[x\]       \[x\]       \[x\]            2           Tasks 55 & 56 completed (+ QrAttendancePage Unslop polish)
 
-        29 30 Nov       \[x\]       \[ \]       \[ \]            1           Task 57 completed (staging deployment awaiting host credentials)
+        29 30 Nov       \[x\]       \[x\]       \[x\]            2           Tasks 57 & 58 completed (Staging: Vercel + Render)
 
         30 01 Dec       \[ \]       \[ \]       \[ \]            0           
   ----------------------------------------------------------------------------------

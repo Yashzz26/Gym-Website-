@@ -88,3 +88,10 @@ coverage/
 # ========================
 .agents/
 
+# ========================
+# Deployment / Hosting Local State
+# ========================
+.vercel/
+
+
+.vercel
