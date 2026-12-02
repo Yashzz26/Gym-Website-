@@ -2,7 +2,9 @@
  * services/settingsService.js — Client Service for Gym Settings & Session Windows
  */
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+import { API_ROOT } from '../utils/apiBase';
+
+const API_BASE_URL = API_ROOT;
 
 export async function getGymSettings(token = null) {
   const headers = {};

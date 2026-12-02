@@ -9,6 +9,7 @@ import {
   updateProfile,
 } from 'firebase/auth';
 import { requireFirebaseAuth } from '../config/firebase';
+import { resolveApiConfig } from '../utils/apiBase';
 
 export async function registerWithEmail({ name, email, password, role = 'member' }) {
   const auth = requireFirebaseAuth();
@@ -24,8 +25,8 @@ export async function registerWithEmail({ name, email, password, role = 'member'
   // Attempt to initialize profile in backend if reachable
   try {
     const token = await credential.user.getIdToken();
-    const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000';
-    await fetch(`${apiUrl}/api/users`, {
+    const { apiRoot } = resolveApiConfig();
+    await fetch(`${apiRoot}/api/users`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -67,8 +68,8 @@ export async function loginWithGoogle(role = 'member') {
   // Initialize or fetch backend Firestore profile
   try {
     const token = await credential.user.getIdToken();
-    const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000';
-    await fetch(`${apiUrl}/api/users`, {
+    const { apiRoot } = resolveApiConfig();
+    await fetch(`${apiRoot}/api/users`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

@@ -601,7 +601,7 @@ counts contribution days, not the number of commits as separate squares.
 
 ### Day 29 --- Monday, 30 November 2026 --- Deployment preparation
 
--   [ ] **Task 57: Prepare production deployment configuration** \[M\]
+-   [x] **Task 57: Prepare production deployment configuration** \[M\]
     -   Configure production build settings, frontend/backend
         environment variable documentation, approved CORS origins,
         health checks and deployment instructions. Do not add real
@@ -697,7 +697,7 @@ counts contribution days, not the number of commits as separate squares.
 
         28 29 Nov       \[x\]       \[x\]       \[x\]            2           Tasks 55 & 56 completed (+ QrAttendancePage Unslop polish)
 
-        29 30 Nov       \[ \]       \[ \]       \[ \]            0           
+        29 30 Nov       \[x\]       \[ \]       \[ \]            1           Task 57 completed (staging deployment awaiting host credentials)
 
         30 01 Dec       \[ \]       \[ \]       \[ \]            0           
   ----------------------------------------------------------------------------------

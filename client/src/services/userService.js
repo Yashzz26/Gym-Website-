@@ -2,7 +2,9 @@
  * services/userService.js — Client API service for User Profiles & Staff Management
  */
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+import { API_ROOT } from '../utils/apiBase';
+
+const API_BASE_URL = API_ROOT;
 
 async function fetchWithAuth(endpoint, options = {}, token = null) {
   const headers = {

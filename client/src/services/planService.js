@@ -2,7 +2,9 @@
  * services/planService.js — Client Service for Membership Plans
  */
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+import { API_ROOT } from '../utils/apiBase';
+
+const API_BASE_URL = API_ROOT;
 
 export async function listPlans(token = null, { activeOnly = false } = {}) {
   const headers = {};

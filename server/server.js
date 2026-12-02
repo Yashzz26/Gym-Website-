@@ -47,8 +47,29 @@ import paymentController from './controllers/paymentController.js';
 // App Factory
 // ---------------------------------------------------------------------------
 
+export const securityHeaders = (_req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'camera=(self), microphone=(), geolocation=()');
+
+  if (process.env.NODE_ENV === 'production') {
+    res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  }
+
+  next();
+};
+
 export const createApp = () => {
   const app = express();
+
+  app.disable('x-powered-by');
+  if (process.env.NODE_ENV === 'production' || process.env.TRUST_PROXY) {
+    app.set('trust proxy', Number(process.env.TRUST_PROXY) || 1);
+  }
+
+  // 0. Baseline HTTP security headers
+  app.use(securityHeaders);
 
   // 1. Structured request logging and Request ID tagging
   app.use(requestLogger);

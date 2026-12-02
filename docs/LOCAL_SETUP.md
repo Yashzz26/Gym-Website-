@@ -58,7 +58,7 @@ NODE_ENV=development
 PORT=5000
 
 # CORS — comma-separated allowed frontend origins
-ALLOWED_ORIGINS=http://localhost:5173,http://localhost:4000
+CORS_ORIGIN=http://localhost:5173,http://localhost:4000
 
 # Rate limiting
 RATE_LIMIT_WINDOW_MS=900000
@@ -97,7 +97,7 @@ VITE_FIREBASE_MESSAGING_SENDER_ID=your-sender-id
 VITE_FIREBASE_APP_ID=your-app-id
 
 # Backend API URL (matches PORT above)
-VITE_API_URL=http://localhost:5000
+VITE_API_BASE_URL=http://localhost:5000/api
 
 # Firebase Auth Emulator (uncomment for local dev)
 # VITE_FIREBASE_AUTH_EMULATOR_HOST=http://127.0.0.1:9099
