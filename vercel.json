@@ -6,7 +6,7 @@
   "outputDirectory": "client/dist",
   "rewrites": [
     {
-      "source": "/((?!assets/|icons/|sw\\.js|manifest\\.webmanifest|offline\\.html|robots\\.txt).*)",
+      "source": "/((?!assets/|icons/|sw\\.js|manifest\\.webmanifest|offline\\.html|favicon\\.svg|icons\\.svg|robots\\.txt).*)",
       "destination": "/index.html"
     }
   ],
