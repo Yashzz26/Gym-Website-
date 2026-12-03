@@ -616,7 +616,7 @@ counts contribution days, not the number of commits as separate squares.
 
 ### Day 30 --- Tuesday, 01 December 2026 --- Final verification and release
 
--   [ ] **Task 59: Run end-to-end role and feature smoke tests** \[L\]
+-   [x] **Task 59: Run end-to-end role and feature smoke tests** \[L\]
     -   Test login, role access, member joining, membership, test
         payments, QR attendance, trainer plans, reports and PWA
         installability. Record any blocked external integrations
@@ -699,7 +699,7 @@ counts contribution days, not the number of commits as separate squares.
 
         29 30 Nov       \[x\]       \[x\]       \[x\]            2           Tasks 57 & 58 completed (Staging: Vercel + Render)
 
-        30 01 Dec       \[ \]       \[ \]       \[ \]            0           
+        30 01 Dec       \[x\]       \[ \]       \[ \]            1           Task 59 E2E smoke tests completed
   ----------------------------------------------------------------------------------
 
 ## Instructions for Claude Code / Antigravity
