@@ -622,7 +622,7 @@ counts contribution days, not the number of commits as separate squares.
         installability. Record any blocked external integrations
         honestly.
     -   Commit: `test(e2e): verify core gym management workflows`
--   [ ] **Task 60: Finalize release documentation and GitHub project**
+-   [x] **Task 60: Finalize release documentation and GitHub project**
     \[M\]
     -   Update README with actual implemented status, setup, environment
         variables, deployment URLs if available, known limitations and
@@ -632,7 +632,7 @@ counts contribution days, not the number of commits as separate squares.
         evidence/test ID. State clearly that sandbox-tested does not
         mean production-live.
     -   Commit: `docs(release): finalize project documentation`
--   [ ] Both planned commits pushed and visible on GitHub (Day 30).
+-   [x] Both planned commits pushed and visible on GitHub (Day 30).
 
 ## Completion tracker
 
@@ -699,7 +699,7 @@ counts contribution days, not the number of commits as separate squares.
 
         29 30 Nov       \[x\]       \[x\]       \[x\]            2           Tasks 57 & 58 completed (Staging: Vercel + Render)
 
-        30 01 Dec       \[x\]       \[ \]       \[ \]            1           Task 59 E2E smoke tests completed
+        30 01 Dec       \[x\]       \[x\]       \[x\]            2           Tasks 59 & 60 completed (30-day roadmap complete)
   ----------------------------------------------------------------------------------
 
 ## Instructions for Claude Code / Antigravity

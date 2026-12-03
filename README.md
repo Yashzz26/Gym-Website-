@@ -445,3 +445,40 @@ payment integration and official WhatsApp automation.
 
 All 11 screens from the attached gym blueprint must be implemented as
 functional application features.
+
+---
+
+## 16. Implemented Release Status, Setup & Staging Deployment
+
+> **Important:** **Sandbox-tested does not mean production-live.** Full integration status and evidence are recorded in [docs/RELEASE_STATUS.md](./docs/RELEASE_STATUS.md).
+
+### Implemented Status (Day 30 Complete)
+- **All 11 Core Screens & 4 Role Portals:** Auth/Login, Member (Online Joining, QR Attendance, Workout Plan, Diet Plan, Profile), Reception (Today's Attendance, Entrance Rotating QR Display, Fees Entry & Receipts, Renewal List, Member Registration), Trainer (My Members, Workout & Diet Plan Management), and Owner (Daily/Weekly Analytics Reports, Inactive Members, Membership Plans, Staff Approvals, Gym Settings).
+- **UI/UX Design System:** IRONCORE dark graphite + `#d9381e` ember-red design tokens (`client/src/styles/variables.css`), responsive layouts, and installable PWA (`manifest.webmanifest`, `sw.js` static-only cache `ironcore-static-v2`, `offline.html`).
+- **Verification Baseline (2026-12-03):**
+  - Client: `26` Vitest suites (`138` tests passed), `0` `oxlint` errors (`23` advisories), production `vite build` (`2352` modules).
+  - Server: `26` Node test suites (`236` passed, `0` failed, `6` Firebase Emulator tests skipped locally).
+
+### Local Setup & Commands
+1. Copy `server/.env.example` -> `server/.env` and `client/.env.example` -> `client/.env` (see [docs/LOCAL_SETUP.md](./docs/LOCAL_SETUP.md) for Firebase Emulator and test seed details).
+2. Install dependencies: `npm --prefix server install && npm --prefix client install`
+3. Run locally:
+   - Backend: `npm --prefix server start` (`http://localhost:5000/api/health`)
+   - Frontend: `npm --prefix client run dev` (`http://localhost:5173`)
+4. Run checks:
+   - `npm --prefix client run lint`
+   - `npm --prefix client test -- --run`
+   - `npm --prefix client run build`
+   - `npm --prefix server test`
+
+### Environment Variables
+- **Client (`client/.env.example`):** `VITE_FIREBASE_*` (public web SDK keys), `VITE_API_BASE_URL` (e.g. `http://localhost:5000/api`), `VITE_API_URL`, `VITE_RAZORPAY_KEY_ID`, `VITE_REQUIRE_EMAIL_VERIFICATION`.
+- **Server (`server/.env.example`):** `PORT`, `NODE_ENV`, `LOG_FORMAT`, `TRUST_PROXY`, `CORS_ORIGIN`, `ALLOW_MOCK_DB_IN_PROD`, `FIREBASE_PROJECT_ID`, `FIREBASE_SERVICE_ACCOUNT_JSON` / `FIREBASE_SERVICE_ACCOUNT_PATH`, `RAZORPAY_*`, `WHATSAPP_*`, `QR_TOKEN_EXPIRY_SECONDS`.
+
+### Staging Deployment URLs & Configs
+- **Frontend Staging (Vercel):** `https://ironcore-gym-staging.vercel.app` (config: [vercel.json](./vercel.json))
+- **Backend Staging (Render):** `https://ironcore-gym-api-90oz.onrender.com` (config: [render.yaml](./render.yaml), guide: [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md))
+
+### Known Limitations & Next Steps
+- Render staging runs in `development` / `memory-dev` Firestore mode with `razorpayMode: "test-or-stub"` and `WHATSAPP_MOCK_DISPATCH=true` until production Firebase Admin JSON, `rzp_live_*` Razorpay keys, and live Meta WhatsApp tokens are attached.
+- Run the Firebase Emulator Suite locally (`firebase emulators:start --only auth,firestore`) to execute the `6` skipped Firestore Rules emulator tests, and follow the cutover checklist in [docs/RELEASE_STATUS.md](./docs/RELEASE_STATUS.md) before production launch.
