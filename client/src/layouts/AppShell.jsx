@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { NavLink, Outlet, useLocation, Link } from 'react-router-dom';
+import { NavLink, Outlet, useLocation, useNavigate, Link } from 'react-router-dom';
 import {
   Menu,
   X,
@@ -23,6 +23,9 @@ import {
   LogOut,
   Bell,
   ChevronRight,
+  ChevronDown,
+  Eye,
+  Compass,
   Download,
   WifiOff,
   PanelLeftClose,
@@ -32,6 +35,7 @@ import { logout } from '../services/auth';
 import { useAuth } from '../context/AuthContext';
 import { usePwaInstall } from '../hooks/usePwaInstall';
 import PwaInstallBanner from '../components/PwaInstallBanner';
+import { DEMO_ROLES, PORTFOLIO_QUICK_JUMP } from '../utils/demoSession';
 import './AppShell.css';
 
 /**
@@ -87,6 +91,7 @@ const ROLE_NAV_CONFIG = {
 export default function AppShell() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [quickJumpOpen, setQuickJumpOpen] = useState(false);
   const [notificationsPath, setNotificationsPath] = useState(null);
   const [isOnline, setIsOnline] = useState(() =>
     typeof navigator !== 'undefined' && typeof navigator.onLine === 'boolean'
@@ -94,6 +99,7 @@ export default function AppShell() {
       : true
   );
   const location = useLocation();
+  const navigate = useNavigate();
   const notificationsOpen = notificationsPath === location.pathname;
 
   useEffect(() => {
@@ -110,7 +116,16 @@ export default function AppShell() {
       window.removeEventListener('offline', handleOffline);
     };
   }, []);
-  const { user, profile, isAuthenticated } = useAuth();
+  const {
+    user,
+    profile,
+    isAuthenticated,
+    isDemoAccount = false,
+    isReadOnly = false,
+    demoBlockedNotice = '',
+    clearDemoBlockedNotice,
+    switchDemoRole,
+  } = useAuth();
   const {
     canPromptInstall,
     isIosInstallable,
@@ -129,6 +144,16 @@ export default function AppShell() {
 
   const toggleMobileMenu = () => setMobileMenuOpen((prev) => !prev);
   const closeMobileMenu = () => setMobileMenuOpen(false);
+
+  const handleDemoRoleSwitch = (roleId, targetPath) => {
+    if (typeof switchDemoRole === 'function') {
+      switchDemoRole(roleId);
+    }
+    const destination =
+      targetPath || DEMO_ROLES.find((r) => r.id === roleId)?.home || '/owner/dashboard';
+    navigate(destination);
+    closeMobileMenu();
+  };
 
   // Find current screen title across known routes
   const currentNavGroup = ROLE_NAV_CONFIG[userRole] || ROLE_NAV_CONFIG.member;
@@ -265,6 +290,70 @@ export default function AppShell() {
                 </li>
               </ul>
             </>
+          )}
+
+          {isDemoAccount && !sidebarCollapsed && (
+            <div className="demo-nav-panel" data-testid="demo-role-switcher">
+              <div className="nav-divider" />
+              <div className="nav-group-title">
+                <span>Portal Switcher</span>
+                <span className="demo-readonly-tag">Read-only</span>
+              </div>
+              <div className="demo-role-grid" role="group" aria-label="Switch portfolio portal role">
+                {DEMO_ROLES.map((roleItem) => (
+                  <button
+                    key={roleItem.id}
+                    type="button"
+                    aria-pressed={userRole === roleItem.id}
+                    className={`demo-role-btn ${userRole === roleItem.id ? 'is-active' : ''}`}
+                    onClick={() => handleDemoRoleSwitch(roleItem.id)}
+                  >
+                    {roleItem.label}
+                  </button>
+                ))}
+              </div>
+
+              <button
+                type="button"
+                className="demo-quickjump-toggle"
+                aria-expanded={quickJumpOpen}
+                onClick={() => setQuickJumpOpen((prev) => !prev)}
+              >
+                <span className="demo-quickjump-label">
+                  <Compass size={15} strokeWidth={1.65} />
+                  <span>Portfolio Quick-Jump</span>
+                </span>
+                {quickJumpOpen ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
+              </button>
+
+              {quickJumpOpen && (
+                <div className="demo-quickjump-list" data-testid="portfolio-quick-jump">
+                  {PORTFOLIO_QUICK_JUMP.map((group) => (
+                    <div key={group.role} className="demo-quickjump-group">
+                      <div className="demo-quickjump-heading">
+                        <span className="demo-quickjump-role">{group.label}</span>
+                        <span className="demo-quickjump-hint">{group.highlight}</span>
+                      </div>
+                      <ul className="demo-quickjump-items">
+                        {group.items.map((link) => (
+                          <li key={link.to}>
+                            <button
+                              type="button"
+                              className={`demo-quickjump-link ${
+                                location.pathname === link.to ? 'is-current' : ''
+                              }`}
+                              onClick={() => handleDemoRoleSwitch(group.role, link.to)}
+                            >
+                              {link.label}
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
           )}
         </nav>
 
@@ -405,6 +494,30 @@ export default function AppShell() {
 
         {/* Routed Page Content */}
         <main className="content-container">
+          {isDemoAccount && (
+            <div className="demo-status-strip" role="status" data-testid="demo-status-strip">
+              <div className="demo-status-summary">
+                <Eye size={15} strokeWidth={1.75} />
+                <span>
+                  Portfolio Demo · {isReadOnly ? 'Read-Only' : 'Preview'} · Viewing as{' '}
+                  <strong>{currentNavGroup.badge}</strong>
+                </span>
+              </div>
+              {demoBlockedNotice && (
+                <div className="demo-blocked-inline" role="alert" data-testid="demo-blocked-notice">
+                  <span>{demoBlockedNotice}</span>
+                  <button
+                    type="button"
+                    className="demo-blocked-dismiss"
+                    onClick={clearDemoBlockedNotice}
+                    aria-label="Dismiss read-only notice"
+                  >
+                    <X size={14} />
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
           {!isOnline && (
             <div className="offline-status-banner" role="status" data-testid="offline-banner">
               <WifiOff size={16} strokeWidth={1.75} />

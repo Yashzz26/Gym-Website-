@@ -46,7 +46,7 @@ export const configureCors = () => {
       );
     },
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization', 'X-Request-Id'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-Request-Id', 'X-Demo-Role'],
     credentials: true,
     maxAge: 86400, // Cache preflight for 24 hours
   };

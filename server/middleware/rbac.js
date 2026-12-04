@@ -15,6 +15,7 @@
 
 import { db } from '../config/firebase.js';
 import { ForbiddenError, UnauthorizedError } from '../utils/errors.js';
+import { isDemoAccountEmail, resolveDemoRoleHeader } from '../utils/demoMode.js';
 
 /** Ordered list of all valid roles (index = privilege level). */
 export const ROLES = Object.freeze(['member', 'trainer', 'reception', 'owner']);
@@ -53,6 +54,20 @@ async function fetchUserProfile(req) {
     }
   }
 
+  if (!data && isDemoAccountEmail(req.user.email)) {
+    data = {
+      uid: req.user.uid,
+      email: req.user.email,
+      displayName: req.user.claims?.name || 'Portfolio Visitor',
+      role: resolveDemoRoleHeader(req, 'owner'),
+      approvalStatus: 'active',
+      isDemoAccount: true,
+      isReadOnly: true,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+  }
+
   // Fallback 2: Auto-provision in non-production environments based on email role hint
   if (!data && process.env.NODE_ENV !== 'production') {
     const email = (req.user.email || '').toLowerCase();
@@ -82,12 +97,15 @@ async function fetchUserProfile(req) {
     throw new UnauthorizedError('User profile not found. Please complete registration.');
   }
 
+  const isDemo = isDemoAccountEmail(req.user.email);
   req.profile = {
     uid: req.user.uid,
-    role: data.role || 'member',
-    approvalStatus: data.approvalStatus || 'pending',
+    role: isDemo ? resolveDemoRoleHeader(req, data.role || 'owner') : (data.role || 'member'),
+    approvalStatus: isDemo ? 'active' : (data.approvalStatus || 'pending'),
     displayName: data.displayName || null,
     email: data.email || req.user.email || null,
+    isDemoAccount: isDemo,
+    isReadOnly: isDemo,
   };
 
   return req.profile;

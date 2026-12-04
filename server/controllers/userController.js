@@ -6,6 +6,7 @@
 
 import { default as defaultUserService } from '../services/userService.js';
 import { ForbiddenError, NotFoundError } from '../utils/errors.js';
+import { isDemoAccountEmail, resolveDemoRoleHeader } from '../utils/demoMode.js';
 
 export const createUserController = (userService = defaultUserService) => ({
   /**
@@ -14,10 +15,34 @@ export const createUserController = (userService = defaultUserService) => ({
    */
   async getMe(req, res, next) {
     try {
-      const user = await userService.getUserById(req.user.uid, req.user.email);
+      const isDemo = isDemoAccountEmail(req.user?.email);
+      let user;
+      try {
+        user = await userService.getUserById(req.user.uid, req.user.email);
+      } catch (err) {
+        if (!isDemo) throw err;
+        user = {
+          uid: req.user.uid,
+          email: req.user.email,
+          displayName: req.user.claims?.name || 'Portfolio Visitor',
+          role: 'owner',
+          approvalStatus: 'active',
+        };
+      }
+
+      const payload = isDemo
+        ? {
+            ...user,
+            role: resolveDemoRoleHeader(req, user.role || 'owner'),
+            approvalStatus: 'active',
+            isDemoAccount: true,
+            isReadOnly: true,
+          }
+        : user;
+
       res.status(200).json({
         status: 'success',
-        data: { user },
+        data: { user: payload },
       });
     } catch (err) {
       next(err);

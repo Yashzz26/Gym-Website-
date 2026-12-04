@@ -14,6 +14,7 @@ import fs from 'node:fs';
 import { initializeApp, getApps, cert } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import { getFirestore } from 'firebase-admin/firestore';
+import { seedDemoPortfolioData } from './demoSeed.js';
 
 /**
  * Creates an in-memory Firestore mock for development when no service account is configured.
@@ -104,6 +105,8 @@ function createDevMemoryFirestore() {
     { uid: 'member-4-uid', email: 'member4@gmail.com', displayName: 'Member 4', role: 'member', approvalStatus: 'active' },
   ];
   defaultUsers.forEach((u) => usersStore.set(u.uid, { ...u, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() }));
+
+  seedDemoPortfolioData(getStore);
 
   let idCounter = 1;
 

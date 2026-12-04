@@ -16,8 +16,8 @@
 import { useState, useEffect } from 'react';
 import { doc, getDoc } from 'firebase/firestore';
 import { firebaseDb } from '../config/firebase';
-
-const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
+import { API_BASE } from '../utils/apiBase';
+import { getStoredDemoRole } from '../utils/demoSession';
 
 async function fetchBackendProfile(user) {
   if (typeof user?.getIdToken !== 'function' || typeof fetch !== 'function') {
@@ -27,7 +27,10 @@ async function fetchBackendProfile(user) {
     const token = await user.getIdToken();
     if (!token) return null;
     const res = await fetch(`${API_BASE}/users/me`, {
-      headers: { Authorization: `Bearer ${token}` },
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'X-Demo-Role': getStoredDemoRole(),
+      },
     });
     if (!res.ok) return null;
     const json = await res.json().catch(() => null);
@@ -104,6 +107,8 @@ export function useProfile(user) {
             phone: merged.phone || null,
             gender: merged.gender || null,
             emergencyContact: merged.emergencyContact || null,
+            isDemoAccount: Boolean(merged.isDemoAccount),
+            isReadOnly: Boolean(merged.isReadOnly),
           });
         } else {
           // Document doesn't exist yet — treat as newly registered member

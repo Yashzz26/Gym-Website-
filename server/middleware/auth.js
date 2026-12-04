@@ -6,7 +6,8 @@
  */
 
 import { auth } from '../config/firebase.js';
-import { UnauthorizedError } from '../utils/errors.js';
+import { UnauthorizedError, ForbiddenError } from '../utils/errors.js';
+import { isDemoAccountEmail, isReadOnlyMethod } from '../utils/demoMode.js';
 
 /**
  * Middleware factory for ID token verification.
@@ -67,6 +68,8 @@ export const createAuthMiddleware = (customVerifier = null) => {
         }
       }
 
+      const isDemoAccount = isDemoAccountEmail(decodedToken.email);
+
       // Attach standardized user object to request
       req.user = {
         uid: decodedToken.uid,
@@ -74,7 +77,17 @@ export const createAuthMiddleware = (customVerifier = null) => {
         emailVerified: Boolean(decodedToken.email_verified),
         authTime: decodedToken.auth_time,
         claims: decodedToken,
+        isDemoAccount,
+        isReadOnly: isDemoAccount,
       };
+
+      if (isDemoAccount && !isReadOnlyMethod(req.method)) {
+        const demoErr = new ForbiddenError(
+          'Portfolio demo mode is read-only. Modifications are disabled.'
+        );
+        demoErr.code = 'DEMO_READ_ONLY';
+        return next(demoErr);
+      }
 
       next();
     } catch (error) {
